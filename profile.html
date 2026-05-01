@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Profile – Sanctuary Travels</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #c9a84c; --gold-light: #f0d080; --black: #000;
+  --dark: #0a0a0a; --gray: #1a1a1a; --text-muted: #888; --white: #fff;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--black); color: var(--white); overflow-x: hidden; }
+nav { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:18px 60px; background:rgba(0,0,0,.85); backdrop-filter:blur(20px); border-bottom:1px solid rgba(201,168,76,.15); }
+.nav-logo { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:900; background:linear-gradient(135deg,var(--gold),var(--gold-light)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:1px; cursor:pointer; }
+.nav-user { display:flex; align-items:center; gap:12px; }
+.nav-user-name { color:var(--gold); font-size:.88rem; font-weight:600; cursor:pointer; }
+.nav-logout { padding:10px 18px; background:transparent; border:1px solid rgba(255,255,255,.2); border-radius:8px; color:rgba(255,255,255,.7); font-weight:500; font-size:.82rem; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s; }
+.nav-logout:hover { border-color:var(--gold); color:var(--gold); }
+
+.back-btn { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:50px; padding:10px 20px; color:#fff; font-size:0.85rem; cursor:pointer; transition:all 0.3s; font-family:'DM Sans',sans-serif; text-decoration:none; }
+.back-btn:hover { border-color:var(--gold); background:rgba(201,168,76,0.1); color:var(--gold); }
+.back-options { display: flex; gap: 15px; margin-bottom: 25px; }
+
+.profile-container { max-width: 900px; margin: 40px auto 60px; padding: 0 20px; animation: fadeUp .8s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+.profile-header { text-align: center; margin-bottom: 50px; }
+.profile-avatar { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-light)); display: flex; align-items: center; justify-content: center; font-size: 3rem; margin: 0 auto 20px; color: #000; box-shadow: 0 10px 30px rgba(201,168,76,0.3); }
+.profile-header h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 10px; }
+.profile-header p { color: var(--text-muted); font-size: 1rem; }
+
+.profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 40px; }
+.sidebar { display: flex; flex-direction: column; gap: 10px; }
+.sidebar-btn { padding: 15px 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; color: var(--text-muted); text-align: left; cursor: pointer; transition: all 0.3s; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; }
+.sidebar-btn:hover, .sidebar-btn.active { background: rgba(201,168,76,0.1); border-color: var(--gold); color: var(--gold); }
+
+.main-content { background: rgba(255,255,255,0.03); border: 1px solid rgba(201,168,76,0.15); border-radius: 20px; padding: 40px; min-height: 500px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px; }
+.section-title span { color: var(--gold); }
+
+.info-group { margin-bottom: 25px; }
+.info-label { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.info-value { font-size: 1.1rem; color: var(--white); font-weight: 500; }
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.form-group input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px 16px; color: #fff; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.3s; }
+.form-group input:focus { border-color: var(--gold); }
+
+.btn-primary { padding: 12px 24px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border: none; border-radius: 10px; color: #000; font-weight: 700; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,168,76,0.3); }
+
+.toast { position:fixed; bottom:30px; right:30px; background:linear-gradient(135deg,var(--gold),var(--gold-light)); color:#000; padding:16px 28px; border-radius:12px; font-weight:600; font-size:.95rem; z-index:9999; transform:translateY(100px); opacity:0; transition:all .4s cubic-bezier(.34,1.56,.64,1); pointer-events:none; }
+.toast.show { transform:translateY(0); opacity:1; }
+
+.card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+.card h4 { color: var(--gold); margin-bottom: 10px; }
+.card p { color: rgba(255,255,255,0.7); font-size: 0.9rem; line-height: 1.6; }
+
+@media(max-width:768px){
+  nav{padding:16px 24px}
+  .profile-grid{grid-template-columns:1fr}
+  .profile-container{margin:30px auto}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="location.href='/?skip_loader=true'">Sanctuary Travels</div>
+  <div class="nav-user" id="nav-user-area">
+    <span class="nav-user-name" id="nav-user-name" onclick="location.href='/profile/'">👤 User</span>
+    <button class="nav-logout" onclick="handleLogout()">Logout</button>
+  </div>
+</nav>
+
+<div class="profile-container">
+  <div class="back-options">
+    <a href="/?skip_loader=true" class="back-btn">back</a>
+    
+  </div>
+  <div class="profile-header">
+    <div class="profile-avatar" id="profile-avatar">👤</div>
+    <h1 id="user-display-name">User Name</h1>
+    <p id="user-display-email">user@example.com</p>
+  </div>
+
+  <div class="profile-grid">
+    <div class="sidebar">
+      <button class="sidebar-btn active" onclick="showSection('general', this)">General Info</button>
+      <button class="sidebar-btn" onclick="showSection('bookings', this)">My Bookings</button>
+      <button class="sidebar-btn" onclick="showSection('wishlist', this)">My Wishlist</button>
+      <button class="sidebar-btn" onclick="showSection('settings', this)">Settings & Privacy</button>
+      <button class="sidebar-btn" onclick="showSection('more', this)">More Information</button>
+    </div>
+
+    <div class="main-content">
+      <!-- General Section -->
+      <div id="section-general" class="profile-section">
+        <h2 class="section-title">General <span>Information</span></h2>
+        <div class="info-group">
+          <div class="info-label">Full Name</div>
+          <div class="info-value" id="info-name">User Name</div>
+        </div>
+        <div class="info-group">
+          <div class="info-label">Email Address</div>
+          <div class="info-value" id="info-email">user@example.com</div>
+        </div>
+        <div class="info-group">
+          <div class="info-label">Phone Number</div>
+          <div class="info-value" id="info-phone">Not provided</div>
+        </div>
+        <div class="info-group">
+          <div class="info-label">Account Created</div>
+          <div class="info-value" id="info-created">April 2025</div>
+        </div>
+      </div>
+
+      <!-- Bookings Section -->
+      <div id="section-bookings" class="profile-section" style="display:none">
+        <h2 class="section-title">My <span>Bookings</span></h2>
+        <div id="bookings-list">
+          <p class="info-value" style="font-size:0.9rem; color:var(--text-muted)">Loading your bookings...</p>
+        </div>
+      </div>
+
+      <!-- Wishlist Section -->
+      <div id="section-wishlist" class="profile-section" style="display:none">
+        <h2 class="section-title">My <span>Wishlist</span></h2>
+        <div id="wishlist-list" class="items-grid">
+          <p class="info-value" style="font-size:0.9rem; color:var(--text-muted)">Loading your wishlist...</p>
+        </div>
+      </div>
+
+      <!-- Settings Section -->
+      <div id="section-settings" class="profile-section" style="display:none">
+        <h2 class="section-title">Settings & <span>Privacy</span></h2>
+        
+        <div class="card">
+          <h4>Account Center</h4>
+          <p>Manage your account security and personal information.</p>
+          <div class="form-group" style="margin-top:20px">
+            <label>Change Email Address</label>
+            <input type="email" id="update-email" placeholder="New email address">
+          </div>
+          <div class="form-group">
+            <label>Change Phone Number</label>
+            <input type="tel" id="update-phone" placeholder="New phone number">
+          </div>
+          <div class="form-group">
+            <label>Change Password</label>
+            <input type="password" id="update-password" placeholder="New password (min 6 chars)">
+          </div>
+          <button class="btn-primary" onclick="updateProfile()">Save Changes</button>
+        </div>
+
+        <div class="card">
+          <h4>Privacy Settings</h4>
+          <p>Control who can see your activity and wishlist.</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+            <span style="font-size:0.9rem;">Public Profile</span>
+            <input type="checkbox" checked>
+          </div>
+        </div>
+      </div>
+
+      <!-- More Info Section -->
+      <div id="section-more" class="profile-section" style="display:none">
+        <h2 class="section-title">More <span>Information</span></h2>
+        <div class="card">
+          <h4>Travel Preferences</h4>
+          <p>Tell us more about your travel style to get better recommendations.</p>
+          <div class="form-group" style="margin-top:15px">
+            <label>Preferred Destinations</label>
+            <input type="text" placeholder="e.g. Beaches, Mountains, Cities">
+          </div>
+          <div class="form-group">
+            <label>Travel Frequency</label>
+            <select style="width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:12px; color:#fff; outline:none;">
+              <option>Once a year</option>
+              <option>2-3 times a year</option>
+              <option>Frequent traveler</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Membership Level</h4>
+          <p>You are a <strong>Gold Explorer</strong> member.</p>
+          <p style="font-size:0.8rem; margin-top:5px;">Enjoy exclusive discounts and priority support.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = '/api';
+let authToken = localStorage.getItem('wl_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('wl_user') || 'null');
+
+if (!authToken || !currentUser) {
+  window.location.href = '/';
+}
+
+async function apiCall(endpoint, method='GET', body=null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+  const opts = { method, headers };
+  if (body) opts.body = JSON.stringify(body);
+  try {
+    const res = await fetch(API_BASE + endpoint, opts);
+    return await res.json();
+  } catch(e) {
+    return { success: false, message: 'Network error.' };
+  }
+}
+
+async function updateUI() {
+  // First, load from localStorage for instant display
+  if (currentUser) {
+    document.getElementById('nav-user-name').textContent = '👤 ' + currentUser.name.split(' ')[0];
+    document.getElementById('user-display-name').textContent = currentUser.name;
+    document.getElementById('user-display-email').textContent = currentUser.email;
+    document.getElementById('info-name').textContent = currentUser.name;
+    document.getElementById('info-email').textContent = currentUser.email;
+    document.getElementById('profile-avatar').textContent = currentUser.name[0].toUpperCase();
+    document.getElementById('update-email').value = currentUser.email;
+    document.getElementById('update-phone').value = currentUser.phone || '';
+  }
+
+  // Then fetch fresh data from server
+  const data = await apiCall('/auth/me/');
+  if (data.success) {
+    const user = data.user;
+    currentUser = user;
+    localStorage.setItem('wl_user', JSON.stringify(user));
+    
+    document.getElementById('user-display-name').textContent = user.name;
+    document.getElementById('user-display-email').textContent = user.email;
+    document.getElementById('info-name').textContent = user.name;
+    document.getElementById('info-email').textContent = user.email;
+    document.getElementById('info-phone').textContent = user.phone || 'Not provided';
+    
+    if (user.created_at) {
+      const date = new Date(user.created_at);
+      const options = { year: 'numeric', month: 'long' };
+      document.getElementById('info-created').textContent = date.toLocaleDateString('en-US', options);
+    }
+  }
+
+  loadBookings();
+  loadWishlist();
+}
+
+async function loadBookings() {
+  const container = document.getElementById('bookings-list');
+  const data = await apiCall('/bookings/list/');
+  
+  if (data.success && data.bookings.length > 0) {
+    container.innerHTML = data.bookings.map(b => `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div>
+            <h4>${b.destination}</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Ref: ${b.ref} | Booked on ${new Date(b.booked_at).toLocaleDateString()}</p>
+          </div>
+          <span style="background:${b.status === 'confirmed' ? 'rgba(46,213,115,0.1)' : 'rgba(231,76,60,0.1)'}; 
+                       color:${b.status === 'confirmed' ? '#2ed573' : '#ff6b6b'}; 
+                       padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:700; text-transform:uppercase;">
+            ${b.status}
+          </span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:10px;">
+          <div>
+            <div class="info-label" style="font-size:0.65rem;">Dates</div>
+            <div class="info-value" style="font-size:0.9rem;">${new Date(b.checkin).toLocaleDateString()} - ${new Date(b.checkout).toLocaleDateString()}</div>
+          </div>
+          <div>
+            <div class="info-label" style="font-size:0.65rem;">Package</div>
+            <div class="info-value" style="font-size:0.9rem;">${b.package} (${b.guests})</div>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    container.innerHTML = '<p class="info-value" style="font-size:0.9rem; color:var(--text-muted)">You have no bookings yet. <a href="/?skip_loader=true" style="color:var(--gold); text-decoration:none;">Explore destinations →</a></p>';
+  }
+}
+
+async function loadWishlist() {
+  const container = document.getElementById('wishlist-list');
+  const data = await apiCall('/wishlist/');
+  
+  if (data.success && data.wishlist.length > 0) {
+    container.innerHTML = data.wishlist.map(place => `
+      <div class="card" style="margin-bottom:0">
+        <h4>${place}</h4>
+        <button class="btn-primary" style="padding:6px 12px; font-size:0.75rem; margin-top:10px;" onclick="location.href='/?skip_loader=true'">View Destination</button>
+      </div>
+    `).join('');
+  } else {
+    container.innerHTML = '<p class="info-value" style="font-size:0.9rem; color:var(--text-muted)">Your wishlist is empty.</p>';
+  }
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll('.profile-section').forEach(s => s.style.display = 'none');
+  document.getElementById('section-' + id).style.display = 'block';
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function updateProfile() {
+  const email = document.getElementById('update-email').value.trim();
+  const phone = document.getElementById('update-phone').value.trim();
+  const password = document.getElementById('update-password').value.trim();
+  
+  if (!email) {
+    showToast('⚠️ Email is required.');
+    return;
+  }
+  
+  const payload = { email };
+  if (phone) payload.phone = phone;
+  if (password) payload.password = password;
+  
+  const data = await apiCall('/auth/update/', 'POST', payload);
+  if (data.success) {
+    showToast('✅ Profile updated successfully!');
+    // The server returns the updated email, let's refresh everything
+    updateUI();
+  } else {
+    showToast('❌ ' + data.message);
+  }
+}
+
+function handleLogout() {
+  localStorage.removeItem('wl_token');
+  localStorage.removeItem('wl_user');
+  window.location.href = '/';
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000);
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
